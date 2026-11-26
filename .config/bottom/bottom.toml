@@ -1,4 +1,4 @@
-# bottom 0.15 — tuned for a dev workflow.
+# bottom 0.15 — stock-plus for a dev workflow.
 # No custom colors: bottom's built-in theme follows the terminal's ANSI palette,
 # so Catppuccin Latte/Macchiato switching stays a terminal concern.
 
@@ -9,6 +9,7 @@ retention = "10m"
 show_table_scroll_position = true
 
 [memory_graph]
+# Count cache/buffer memory so "used" reflects real pressure.
 cache_memory = true
 
 [network_graph]
@@ -16,36 +17,53 @@ use_binary_prefix = true
 
 [disk]
 use_binary_prefix = true
+# Narrow enough for a 3-way strip, still shows per-mount write activity.
+columns = ["Mount", "Used%", "Free", "R/s", "W/s"]
+default_sort = "Mount"
 
 [processes]
+# CPU, RAM, and disk read/write per process in one row.
+columns = ["PID", "Name", "CPU%", "Mem%", "R/s", "W/s", "User"]
 default_sort = "CPU%"
-default_tree = true
-default_memory_value = true
+# Flat list like stock btm; click a header to re-sort by Mem% or W/s.
+default_tree = false
+default_memory_value = false
 
-# Layout: CPU on top, MEM/NET/DISK in the middle, large process list at the bottom.
+# Band 1 — graphs: CPU | MEM | NET
 [[row]]
-ratio = 20
-
-[[row.child]]
-type = "cpu"
-
-[[row]]
-ratio = 35
+ratio = 25
 
 [[row.child]]
 ratio = 3
+type = "cpu"
+
+[[row.child]]
+ratio = 2
 type = "mem"
 
 [[row.child]]
 ratio = 2
 type = "net"
 
+# Band 2 — status strip: DISK | TEMP | BATT
+[[row]]
+ratio = 15
+
 [[row.child]]
-ratio = 2
+ratio = 3
 type = "disk"
 
+[[row.child]]
+ratio = 2
+type = "temp"
+
+[[row.child]]
+ratio = 1
+type = "batt"
+
+# Band 3 — processes, full width and tall.
 [[row]]
-ratio = 45
+ratio = 60
 
 [[row.child]]
 type = "proc"
