@@ -15,11 +15,11 @@ abbr -a mpv1080 'mpv --ytdl-format="bestvideo[height<=1080]+bestaudio/best[heigh
 # Stream: play at 720p in mpv with English subtitles.
 abbr -a mpv720 'mpv --ytdl-format="bestvideo[height<=720]+bestaudio/best[height<=720]" --slang="en,en-US" --ytdl-raw-options="sub-langs=en.*,write-subs=,write-auto-subs="'
 
-# Files: fast multi-connection download. 16 connections per server, into ~/Downloads.
-abbr -a a2 'aria2c -x 16 -s 16 -k 1M -d $HOME/Downloads'
+# Fast, resumable download into ~/Downloads
+abbr -a a2 'aria2c -d $HOME/Downloads'
 
-# Files: resume an interrupted download.
-abbr -a a2c 'aria2c -c -x 16 -s 16 -k 1M -d $HOME/Downloads'
+# Download every URL in a text file into ~/Downloads
+abbr -a a2i 'aria2c -d $HOME/Downloads -i'
 
-# Files: download every URL listed in a text file, one URL per line.
-abbr -a a2i 'aria2c -x 16 -s 16 -k 1M -d $HOME/Downloads -i'
+# Single-connection mode into ~/Downloads for strict servers
+abbr -a a2s 'aria2c -d $HOME/Downloads -x 1 -s 1'
