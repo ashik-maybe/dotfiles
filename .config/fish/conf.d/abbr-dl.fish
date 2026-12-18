@@ -9,19 +9,19 @@
 
 # Video: download up to 1080p into ~/Downloads/Video as MKV with metadata,
 # thumbnail, and English subtitles (manual + auto fallback).
-abbr -a ytd1080 'yt-dlp -f "bv*[height<=1080]+ba/b[height<=1080]" --merge-output-format mkv --embed-metadata --embed-thumbnail --write-subs --write-auto-subs --sub-langs "en.*,en-US" --embed-subs -o "%(title)s - %(uploader)s [%(height)sp].%(ext)s" -P $HOME/Downloads/Video'
+abbr -a ytd1080 'yt-dlp --js-runtimes node -f "bv*[height<=1080]+ba/b[height<=1080]" --merge-output-format mkv --embed-metadata --embed-thumbnail --write-subs --write-auto-subs --sub-langs "en.*,en-US" --embed-subs -o "%(title)s - %(uploader)s [%(height)sp].%(ext)s" -P $HOME/Downloads/Video'
 
 # Video: download up to 720p into ~/Downloads/Video with the same rules.
-abbr -a ytd720 'yt-dlp -f "bv*[height<=720]+ba/b[height<=720]" --merge-output-format mkv --embed-metadata --embed-thumbnail --write-subs --write-auto-subs --sub-langs "en.*,en-US" --embed-subs -o "%(title)s - %(uploader)s [%(height)sp].%(ext)s" -P $HOME/Downloads/Video'
+abbr -a ytd720 'yt-dlp --js-runtimes node -f "bv*[height<=720]+ba/b[height<=720]" --merge-output-format mkv --embed-metadata --embed-thumbnail --write-subs --write-auto-subs --sub-langs "en.*,en-US" --embed-subs -o "%(title)s - %(uploader)s [%(height)sp].%(ext)s" -P $HOME/Downloads/Video'
 
 # Playlist: download up to 1080p into ~/Downloads/Video/<Playlist Title>/
 # with a 2-digit index prefix ("01 - Title - Uploader [1080p].mkv"), metadata,
 # thumbnail, and English subtitles (manual + auto fallback).
-abbr -a ytdpl 'yt-dlp -f "bv*[height<=1080]+ba/b[height<=1080]" --merge-output-format mkv --embed-metadata --embed-thumbnail --write-subs --write-auto-subs --sub-langs "en.*,en-US" --embed-subs -o "%(playlist_title)s/%(playlist_index)02d - %(title)s - %(uploader)s [%(height)sp].%(ext)s" -P $HOME/Downloads/Video'
+abbr -a ytdpl 'yt-dlp --js-runtimes node -f "bv*[height<=1080]+ba/b[height<=1080]" --merge-output-format mkv --embed-metadata --embed-thumbnail --write-subs --write-auto-subs --sub-langs "en.*,en-US" --embed-subs -o "%(playlist_title)s/%(playlist_index)02d - %(title)s - %(uploader)s [%(height)sp].%(ext)s" -P $HOME/Downloads/Video'
 
 # Audio: extract best audio as MP3 (v0 quality) into ~/Downloads/Audio with
 # metadata and JPEG cover art.
-abbr -a ytda 'yt-dlp -f "ba/b" -x --audio-format mp3 --audio-quality 0 --embed-metadata --embed-thumbnail --convert-thumbnails jpg -o "%(artist,uploader)s - %(title)s.%(ext)s" -P $HOME/Downloads/Audio'
+abbr -a ytda 'yt-dlp --js-runtimes node -f "ba/b" -x --audio-format mp3 --audio-quality 0 --embed-metadata --embed-thumbnail --convert-thumbnails jpg -o "%(artist,uploader)s - %(title)s.%(ext)s" -P $HOME/Downloads/Audio'
 
 
 # ------------------------------------------------------------------------------
