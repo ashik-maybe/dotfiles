@@ -1,5 +1,5 @@
 // Zellij — defaults with auto light/dark theme.
-// Plain `zellij` uses the default layout. `zj` starts dev-layout.
+// Plain `zellij` uses the default layout. `zj` starts compact layout.
 
 theme_dark "catppuccin-macchiato"
 theme_light "catppuccin-latte"

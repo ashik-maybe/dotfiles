@@ -1,6 +1,4 @@
 // Zellij dev-layout — shell-first dev workspace, 2 tabs, 5 panes.
-// Start with `zj`. Plain `zellij` starts the default layout, not this one.
-// Layout name is `dev-layout`. Old name `dev-compact` no longer exists.
 
 // Layout map:
 // Tab `Develop`: main shell left, git pane top-right, monitor pane bottom-right.

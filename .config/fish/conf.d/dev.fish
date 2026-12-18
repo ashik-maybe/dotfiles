@@ -1,7 +1,7 @@
 # Dev abbreviations — multiplexer, navigation, mise, and scaffolding.
 
 # Daily: start a dev-layout Zellij session, or plain `zellij` for the default layout.
-abbr -a zj 'zellij --layout dev-layout'       # Dev-layout Zellij session
+abbr -a zj 'zellij --layout compact'       # Compact Zellij session
 
 # Navigation: jump to common directories.
 abbr -a cdd 'cd ~/Downloads'                  # Open Downloads
