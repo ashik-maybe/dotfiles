@@ -1,0 +1,142 @@
+# ==============================================================================
+# ~/.config/mise/config.toml
+# Setup: run `mise install`, then `mise run android:setup`.
+# Verify: run `adb version` and `mise run doctor`.
+# ==============================================================================
+
+[tools]
+# --- Runtimes & Android ---
+bun         = "latest"  # Primary TypeScript runtime, package/script runner, bundler, and test runner
+node        = "lts"     # Fallback Node runtime when a tool or package expects Node
+python      = "3.12"    # Base Python version used by `uv` environments and scripts
+java        = "21"      # Required by Android command-line tools (`sdkmanager` / `android sdk`)
+android-sdk = "latest"  # Installs Android CLI tools; `platform-tools` (`adb`) comes via `android:setup`
+
+# --- Python Workflow ---
+ruff = "latest"         # Fast Python linter and formatter (`ruff check` / `ruff format`)
+uv   = "latest"         # Primary Python package, venv, project, and runner (`uv run` / `uvx`)
+
+# --- AI & CLI Agents ---
+opencode        = "latest"  # Terminal AI coding agent
+pi              = "latest"  # CLI coding/utility tool
+antigravity-cli = "latest"  # AI coding/agent CLI
+copilot         = "latest"  # GitHub Copilot CLI
+# "npm:@kilocode/cli" = "latest"
+# "npm:@puku/puku-cli" = "latest"
+# "npm:command-code" = "latest"
+
+# --- Search, Navigation & Inspection ---
+ripgrep = "latest"  # Fast text/regex search (`rg`) respecting `.gitignore`
+fd      = "latest"  # Fast file finder (`find` alternative)
+fzf     = "latest"  # Interactive fuzzy finder for history, files, and pipes
+bat     = "latest"  # Syntax-highlighted file viewer (`cat` alternative)
+zoxide  = "latest"  # Smarter directory jumping (`cd` alternative)
+
+# --- Data, Git & Terminal Workhorses ---
+jq      = "latest"  # Command-line JSON filter and formatter
+yq      = "latest"  # Command-line YAML, XML, and TOML processor
+gh      = "latest"  # GitHub CLI for PRs, issues, and Actions
+lazygit = "latest"  # Terminal UI for Git staging, commits, and diffs
+zellij  = "latest"  # Terminal multiplexer for sessions and layouts
+
+[env]
+# `${ANDROID_HOME:-}` avoids warnings when `ANDROID_HOME` is unset; set `ANDROID_HOME` if `adb` needs it.
+_.path = ["${ANDROID_HOME:-}/platform-tools"]
+
+# --- Core Tasks ---
+[tasks.doctor]
+description = "Check mise health and verify adb availability"
+# Run `mise run doctor` whenever tools, shims, or PATH feel off.
+run = [
+  "mise doctor",
+  "adb version",
+]
+
+[tasks.clean]
+description = "Remove common local cache and build directories in current folder"
+# Run `mise run clean` inside a project directory to clear generated build/cache folders.
+run = "rm -rf .ruff_cache .pytest_cache __pycache__ dist build .next .turbo"
+
+# --- Python Tasks (`uv` + `ruff`) ---
+[tasks."py:sync"]
+description = "Sync Python dependencies and virtual environment with uv"
+# Run `mise run py:sync` when pulling changes or setting up a Python repo.
+run = "uv sync"
+
+[tasks."py:lock"]
+description = "Update uv.lock from pyproject.toml"
+# Run `mise run py:lock` after editing dependencies in `pyproject.toml`.
+run = "uv lock"
+
+[tasks."py:check"]
+description = "Lint and check formatting on Python code via uv and ruff"
+# Run `mise run py:check` before committing Python changes.
+run = [
+  "uv run ruff check .",
+  "uv run ruff format --check .",
+]
+
+[tasks."py:fix"]
+description = "Auto-fix lint issues and format Python code via uv and ruff"
+# Run `mise run py:fix` to apply safe fixes and format Python files.
+run = [
+  "uv run ruff check --fix .",
+  "uv run ruff format .",
+]
+
+[tasks."py:test"]
+description = "Run pytest inside the uv environment"
+# Run `mise run py:test` to execute tests using project dependencies managed by `uv`.
+run = "uv run pytest"
+
+# --- TypeScript Tasks (`bun`) ---
+[tasks."ts:install"]
+description = "Install TypeScript/Bun dependencies from lockfile"
+# Run `mise run ts:install` for deterministic installs from the lockfile.
+run = "bun install --frozen-lockfile"
+
+[tasks."ts:check"]
+description = "Typecheck TypeScript project with bun check"
+# Run `mise run ts:check` to check types without emitting build output.
+run = "bun check"
+
+[tasks."ts:test"]
+description = "Run TypeScript tests with bun test"
+# Run `mise run ts:test` to execute the test suite with Bun's native test runner.
+run = "bun test"
+
+# --- Android Tasks ---
+[tasks."android:setup"]
+description = "Accept Android SDK licenses and install platform-tools (adb)"
+# Run `mise install`, then `mise run android:setup`, and verify with `adb version`.
+# `yes | sdkmanager --licenses` accepts pending licenses non-interactively (or run `sdkmanager --licenses` manually).
+# `sdkmanager 'platform-tools'` installs `adb` and `fastboot`.
+run = [
+  "yes | sdkmanager --licenses > /dev/null",
+  "sdkmanager 'platform-tools'",
+]
+
+[tasks."android:devices"]
+description = "List connected Android devices and emulators with details"
+# Run `mise run android:devices` to inspect connected devices and USB debugging status.
+run = "adb devices -l"
+
+[tasks."android:logcat"]
+description = "Stream Android logcat output (press Ctrl+C to stop)"
+# Run `mise run android:logcat` to watch live device logs during debugging.
+run = "adb logcat"
+
+[tasks."android:ip"]
+description = "Switch connected device to TCP/IP debugging on port 5555"
+# Connect via USB once, run `mise run android:ip`, then check device IP (`adb shell ip route`) to connect over Wi-Fi.
+run = "adb tcpip 5555"
+
+[tasks."android:screen"]
+description = "Capture device screenshot to ./screen.png and remove temp file on device"
+# Run `mise run android:screen` to grab the current screen for UI inspection or bug reports.
+run = "adb shell screencap -p /sdcard/screen.png && adb pull /sdcard/screen.png ./screen.png && adb shell rm /sdcard/screen.png"
+
+[tasks."android:clear"]
+description = "Clear app data on connected device (pass package name as arg)"
+# Usage: `mise run android:clear com.example.app` to reset app state during testing.
+run = "adb shell pm clear"
