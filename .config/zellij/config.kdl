@@ -1,6 +1,8 @@
-// Zellij — Catppuccin Latte theme, compact bar, Zed as scrollback editor.
+// Zellij — Catppuccin theme, compact bar, Zed as scrollback editor.
+// Auto-switches light/dark from the host terminal (defaults to dark until reported).
 
-theme "catppuccin-latte"
+theme_dark "catppuccin-mocha"
+theme_light "catppuccin-latte"
 simplified_ui true
 default_layout "compact"
 pane_frames false
