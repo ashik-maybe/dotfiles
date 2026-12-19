@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Editor wrapper for Lazygit: choose an editor based on context.
+# Editor wrapper for Lazygit: prefer $VISUAL/$EDITOR, else zed in GUI, else hx.
 
 file="$1"
 line="${2:-}"
