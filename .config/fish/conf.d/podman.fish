@@ -1,7 +1,7 @@
 # Podman abbreviations — daily workflow, compose, and helpers.
 
 # Daily: containers you use most.
-abbr -a ps 'podman ps'                                    # List running containers
+abbr -a pps 'podman ps'                                    # List running containers
 abbr -a psa 'podman ps -a'                                # List all containers
 abbr -a plog 'podman logs -f --tail 100'                  # Tail container logs
 abbr -a pex 'podman exec -it'                             # Shell into container
@@ -30,7 +30,7 @@ abbr -a pstats 'podman stats'                             # Live CPU/RAM per con
 # Help: list all podman abbreviations.
 function phelp --description "List all Podman abbreviations"
     echo "
-Daily:   ps, psa, plog, pex, pstop, pstart, prest, prm, prun, pbuild
+Daily:   pps, psa, plog, pex, pstop, pstart, prest, prm, prun, pbuild
 Compose: pcu, pcd, pcl, pcps
 Helpers: pimages, prmi, pclean, pvols, pdu, pstats
 "
