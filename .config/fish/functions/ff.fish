@@ -8,5 +8,12 @@ function ff --description "Find files by name pattern (case-insensitive)"
         echo "usage: ff <pattern>" >&2
         return 2
     end
-    command find . -type f -iname "$argv[1]"
+
+    if command -q fd
+        command fd --type f --hidden --exclude .git --glob --ignore-case -- $argv[1] .
+    else if command -q fdfind
+        command fdfind --type f --hidden --exclude .git --glob --ignore-case -- $argv[1] .
+    else
+        command find . -type f -iname "$argv[1]"
+    end
 end
