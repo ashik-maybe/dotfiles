@@ -6,5 +6,25 @@
 #   eza                       # raw binary: names-only grid, no forced flags
 # See also: l, ll, la, lt.
 function ez --description "Long listing with git status via eza"
-    command eza -l --git --group-directories-first --icons=auto $argv
+    set -l args $argv
+    set -l has_path false
+    for a in $argv
+        if test "$a" = "--"
+            set has_path true
+            break
+        end
+        if not string match -qr '^-' -- $a; and test -e "$a"
+            set has_path true
+            break
+        end
+    end
+    if not $has_path
+        set -a args .
+    end
+
+    if command -q eza
+        command eza -l --git --group-directories-first --icons=auto $args
+    else
+        command ls -lh --time-style=long-iso --group-directories-first -p $args
+    end
 end
