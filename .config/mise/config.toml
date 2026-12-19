@@ -6,6 +6,8 @@
 # ==============================================================================
 
 [tools]
+yt-dlp = "latest"
+
 # --- Runtimes & Android ---
 bun         = "latest"  # Primary TypeScript runtime, package/script runner, bundler, and test runner
 node        = "lts"     # Fallback Node runtime when a tool or package expects Node
