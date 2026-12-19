@@ -1,5 +1,5 @@
 # ==============================================================================
-# ~/.config/mise/config.toml
+# mise.toml — Daily Driver (TypeScript/Bun + Python/uv + Android)
 # Setup: run `mise install`, then `mise run android:setup`.
 # Verify: run `adb version` and `mise run doctor`.
 # ==============================================================================
@@ -17,10 +17,10 @@ ruff = "latest"         # Fast Python linter and formatter (`ruff check` / `ruff
 uv   = "latest"         # Primary Python package, venv, project, and runner (`uv run` / `uvx`)
 
 # --- AI & CLI Agents ---
-opencode        = "latest"  # Terminal AI coding agent
-pi              = "latest"  # CLI coding/utility tool
 antigravity-cli = "latest"  # AI coding/agent CLI
 copilot         = "latest"  # GitHub Copilot CLI
+opencode        = "latest"  # Terminal AI coding agent
+pi              = "latest"  # CLI coding/utility tool
 # "npm:@kilocode/cli" = "latest"
 # "npm:@puku/puku-cli" = "latest"
 # "npm:command-code" = "latest"
@@ -45,98 +45,87 @@ _.path = ["${ANDROID_HOME:-}/platform-tools"]
 
 # --- Core Tasks ---
 [tasks.doctor]
-description = "Check mise health and verify adb availability"
-# Run `mise run doctor` whenever tools, shims, or PATH feel off.
+description = "Check mise health, adb binary, and active device state"
+# Quick health check for mise, adb path, and connected device readiness.
 run = [
   "mise doctor",
   "adb version",
+  "adb devices -l",
 ]
 
 [tasks.clean]
-description = "Remove common local cache and build directories in current folder"
-# Run `mise run clean` inside a project directory to clear generated build/cache folders.
+description = "Remove common build and cache artifacts (preserves lockfiles and .venv)"
+# Targets build outputs and linter/test caches without wiping dependencies.
 run = "rm -rf .ruff_cache .pytest_cache __pycache__ dist build .next .turbo"
 
 # --- Python Tasks (`uv` + `ruff`) ---
 [tasks."py:sync"]
-description = "Sync Python dependencies and virtual environment with uv"
-# Run `mise run py:sync` when pulling changes or setting up a Python repo.
-run = "uv sync"
+description = "Sync Python dependencies from uv.lock"
+# Keeps the project environment aligned with `uv.lock` (`--locked` fails if lockfile is stale).
+run = "uv sync --locked"
 
 [tasks."py:lock"]
-description = "Update uv.lock from pyproject.toml"
-# Run `mise run py:lock` after editing dependencies in `pyproject.toml`.
+description = "Refresh uv.lock from pyproject.toml"
 run = "uv lock"
 
 [tasks."py:check"]
-description = "Lint and check formatting on Python code via uv and ruff"
-# Run `mise run py:check` before committing Python changes.
+description = "Run ruff lint and formatting checks on Python code"
 run = [
   "uv run ruff check .",
   "uv run ruff format --check .",
 ]
 
 [tasks."py:fix"]
-description = "Auto-fix lint issues and format Python code via uv and ruff"
-# Run `mise run py:fix` to apply safe fixes and format Python files.
+description = "Auto-fix lint issues and format Python code"
 run = [
   "uv run ruff check --fix .",
   "uv run ruff format .",
 ]
 
 [tasks."py:test"]
-description = "Run pytest inside the uv environment"
-# Run `mise run py:test` to execute tests using project dependencies managed by `uv`.
-run = "uv run pytest"
+description = "Run pytest fast with short tracebacks (forwards extra args)"
+# Example: `mise run py:test -k login` or `mise run py:test tests/unit`
+run = "uv run pytest -q --maxfail=1 --tb=short"
 
 # --- TypeScript Tasks (`bun`) ---
 [tasks."ts:install"]
 description = "Install TypeScript/Bun dependencies from lockfile"
-# Run `mise run ts:install` for deterministic installs from the lockfile.
 run = "bun install --frozen-lockfile"
 
 [tasks."ts:check"]
-description = "Typecheck TypeScript project with bun check"
-# Run `mise run ts:check` to check types without emitting build output.
+description = "Run TypeScript typecheck with bun check"
 run = "bun check"
 
 [tasks."ts:test"]
-description = "Run TypeScript tests with bun test"
-# Run `mise run ts:test` to execute the test suite with Bun's native test runner.
+description = "Run bun test (forwards filter/pattern args like `mise run ts:test auth`)"
 run = "bun test"
 
 # --- Android Tasks ---
 [tasks."android:setup"]
 description = "Accept Android SDK licenses and install platform-tools (adb)"
 # Run `mise install`, then `mise run android:setup`, and verify with `adb version`.
-# `yes | sdkmanager --licenses` accepts pending licenses non-interactively (or run `sdkmanager --licenses` manually).
-# `sdkmanager 'platform-tools'` installs `adb` and `fastboot`.
 run = [
   "yes | sdkmanager --licenses > /dev/null",
   "sdkmanager 'platform-tools'",
 ]
 
-[tasks."android:devices"]
-description = "List connected Android devices and emulators with details"
-# Run `mise run android:devices` to inspect connected devices and USB debugging status.
-run = "adb devices -l"
-
 [tasks."android:logcat"]
-description = "Stream Android logcat output (press Ctrl+C to stop)"
-# Run `mise run android:logcat` to watch live device logs during debugging.
-run = "adb logcat"
+description = "Stream warning/error logcat cleanly (forwards extra adb logcat args)"
+# `*:W` cuts noisy info/debug chatter; pass extra args like `mise run android:logcat MyTag:V *:S`.
+run = "adb logcat *:W"
 
 [tasks."android:ip"]
-description = "Switch connected device to TCP/IP debugging on port 5555"
-# Connect via USB once, run `mise run android:ip`, then check device IP (`adb shell ip route`) to connect over Wi-Fi.
-run = "adb tcpip 5555"
+description = "Enable TCP/IP debugging on port 5555 and print device IP addresses"
+# Switches USB-connected device to port 5555 and shows IP addresses for `adb connect <ip>:5555`.
+run = [
+  "adb tcpip 5555",
+  "adb shell ip -o -4 addr show wlan0 | awk '{print $4}'",
+]
 
 [tasks."android:screen"]
-description = "Capture device screenshot to ./screen.png and remove temp file on device"
-# Run `mise run android:screen` to grab the current screen for UI inspection or bug reports.
+description = "Capture device screenshot to ./screen.png and clean up device temp file"
 run = "adb shell screencap -p /sdcard/screen.png && adb pull /sdcard/screen.png ./screen.png && adb shell rm /sdcard/screen.png"
 
 [tasks."android:clear"]
-description = "Clear app data on connected device (pass package name as arg)"
-# Usage: `mise run android:clear com.example.app` to reset app state during testing.
+description = "Clear app data for a package (e.g. `mise run android:clear com.example.app`)"
 run = "adb shell pm clear"
