@@ -105,9 +105,6 @@ os:
   edit: '~/.config/lazygit/edit.sh {{filename}}'
   editAtLine: '~/.config/lazygit/edit.sh {{filename}} {{line}}'
 
-  # Syntax-highlighting pager. Uncomment after installing delta:
-  # pagers:
-  #   - pager: delta --dark --paging=never
 
 # No startup tutorial popups.
 disableStartupPopups: true
