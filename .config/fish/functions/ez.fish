@@ -6,5 +6,5 @@
 #   eza                       # raw binary: names-only grid, no forced flags
 # See also: l, ll, la, lt.
 function ez --description "Long listing with git status via eza"
-    command eza -l --git --group-directories-first $argv
+    command eza -l --git --group-directories-first --icons=auto $argv
 end
