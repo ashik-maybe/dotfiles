@@ -1,4 +1,4 @@
-# Lazygit — Catppuccin Latte theme (themes/catppuccin-latte.yml), Helix as editor.
+# Lazygit — Catppuccin Latte theme (themes/catppuccin-latte.yml), nano via edit.sh.
 
 gui:
   # 3-line scroll margin keeps context around the selection.
