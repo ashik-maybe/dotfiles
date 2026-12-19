@@ -1,14 +1,31 @@
 # Files Stow must not link into the home directory.
 
 # Git internals
-.git
-.gitignore
-.gitattributes
-.gitmodules
+\.git
+\.gitignore
+\.gitattributes
+\.gitmodules
 
 # Stow itself
-.stow-local-ignore
+\.stow-local-ignore
 
 # Documentation
-README.md
-LICENSE
+^/README\.md$
+^/LICENSE$
+
+# OS junk
+\.DS_Store
+Thumbs\.db
+
+# Fish runtime/machine-specific files
+^/\.config/fish/fish_variables$
+^/\.config/fish/completions(/.*)?$
+
+# Local overrides
+.*\.local$
+
+# VSCodium runtime; keep only product.json and User/settings.json
+^/\.config/VSCodium/(?!product\.json$|User(/settings\.json$)?$).+
+
+# Lazygit runtime UI state
+^/\.config/lazygit/state\.yml$
