@@ -10,7 +10,8 @@ This repo stores shell, terminal, and editor configuration. GNU Stow links these
 | stow | Symlink manager | System package |
 | git | Version control | System package |
 | curl | Install mise | System package |
-| nano | Default `$EDITOR`/`$VISUAL` | System package |
+| nano | Default `$EDITOR` (quick edits) | System package |
+| zed | Preferred `$VISUAL`/full editor (optional) | System package / Flatpak |
 | less, tree, fontconfig | Pager, `lt` fallback, font cache | System package |
 | mise | Tool/runtime manager (installs the rest) | `curl https://mise.run \| sh` |
 
@@ -137,8 +138,12 @@ Fish abbreviations for common Android tasks: `adev`, `asetup`, `acon`, `alog`, `
 
 - Fish is the main shell config: `.config/fish/config.fish`, `.config/fish/conf.d/`, `.config/fish/functions/`.
 - Mise is the tool/runtime hub: `.config/mise/config.toml`.
+- Editor policy: `$EDITOR=nano` for quick terminal edits; `$VISUAL=zed --wait` for full editor sessions. Lazygit uses `.config/lazygit/edit.sh` (Zed when available, nano fallback).
 - Git defaults are tracked in `.config/git/config`; keep personal identity in `~/.gitconfig` or `~/.gitconfig.local`.
 - Bat defaults are tracked in `.config/bat/config` (Catppuccin Latte/Macchiato auto theme).
+- Terminals (Alacritty/Kitty/Foot) share common keybindings: `Ctrl+Shift+C/V` copy/paste, `Ctrl+Shift+=/-/0` font scale (+ keypad variants), `F11` fullscreen. Terminal bells stay enabled for agent notifications.
+- Zellij: Catppuccin light/dark auto-switch (`theme_dark`/`theme_light`), `Ctrl+g` lock mode, `Alt+g` floating Lazygit.
+- App configs tracked here include Fish, Git, Zellij, mise, bat, btop, lazygit, mpv, Alacritty, Kitty, Foot, VSCodium, and Zed.
 - Runtime/machine files (`fish_variables`, completions, lazygit state, VSCodium runtime, `*.local`) are ignored by git and excluded from Stow.
 
 ## Troubleshooting
