@@ -1,0 +1,14 @@
+# bat — syntax highlighting defaults.
+# Uses Catppuccin themes that match the rest of the dotfiles.
+
+# Theme: follow terminal light/dark when supported.
+--theme=auto
+--theme-light="Catppuccin Latte"
+--theme-dark="Catppuccin Macchiato"
+
+# Style: line numbers, git changes, file header.
+--style=numbers,changes,header-filename
+
+# Paging: auto-page in interactive terminals.
+--paging=auto
+--pager="less -RFX --mouse"
