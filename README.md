@@ -93,14 +93,16 @@ Fonts live in `.fonts/`. Stow links them to `~/.fonts`. Fontconfig picks them up
 
 ## Daily workflow
 
-- `ez` / `lt` / `ll` / `la` / `l`: listing helpers (`eza`/`tree`/`ls` wrappers).
-- `ff <pattern>` / `fn <pattern>`: fast name search (uses `fd`, falls back to `find`).
-- `fd`: file finder with hidden files included and `.git` excluded.
-- `rg`: ripgrep with smart case.
+- `ez` / `lt` / `l` / `ll` / `la`: listing helpers (prefer mise-managed `eza`; fall back to local `tree`/`ls`).
+- `ff <pattern>` / `fn <pattern>`: fast name search (prefer `fd`; fall back to local `find`).
+- `fd`: file finder with hidden files included and `.git` excluded (fd/fdfind).
+- `rg`: ripgrep with smart case (falls back to local `grep` wrapper).
 - `z` / `zi`: zoxide directory jumps (initialized on interactive shell startup).
-- `Ctrl-T` / `Alt-C` / `Ctrl-R`: fzf file/dir/history pickers with previews.
+- `Ctrl-T` / `Alt-C` / `Ctrl-R`: fzf pickers (prefer `fd`/`bat`/`eza`; fall back to fzf defaults/local `sed`/`ls`).
 - `lg` or `g`: lazygit.
 - `ghelp` / `phelp`: show git/podman abbreviations.
+
+Mise-managed tools are preferred when present; local preinstalled tools remain fallbacks.
 
 ## Mise tasks
 
