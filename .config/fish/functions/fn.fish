@@ -1,12 +1,12 @@
-# fn — Find files and folders by name. Case-insensitive.
-#   fn '*lock*'                # lock files and lock folders
+# fn — Find files and directories by name pattern. Case-insensitive.
+#   fn '*lock*'                # lock files and lock directories
 #   fn '.venv*'                # locate virtualenvs fast
-#   fn 'src'                   # folders named src
-# See also: ff (files only).
-function fn --description "Search for files by name pattern"
-    if not set -q argv[1]
+#   fn 'src'                   # files or directories named src
+# See also: ff (files only), fd.
+function fn --description "Find files and directories by name pattern (case-insensitive)"
+    if test (count $argv) -ne 1
         echo "usage: fn <pattern>" >&2
         return 2
     end
-    command find . -iname $argv
+    command find . -iname "$argv[1]"
 end
