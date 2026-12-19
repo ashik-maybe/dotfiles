@@ -93,7 +93,7 @@ Fonts live in `.fonts/`. Stow links them to `~/.fonts`. Fontconfig picks them up
 
 ## Daily workflow
 
-- `ez` / `lt` / `l` / `ll` / `la`: listing helpers (prefer mise-managed `eza`; fall back to local `tree`/`ls`).
+- `ls` / `ez` / `lt` / `l` / `ll` / `la`: listing helpers (prefer mise-managed `eza`; fall back to local `tree`/`ls`).
 - `ff <pattern>` / `fn <pattern>`: fast name search (prefer `fd`; fall back to local `find`).
 - `fd`: file finder with hidden files included and `.git` excluded (fd/fdfind).
 - `rg`: ripgrep with smart case (falls back to local `grep` wrapper).
