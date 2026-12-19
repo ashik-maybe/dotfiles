@@ -1,4 +1,4 @@
-# Lazygit — Catppuccin Latte theme (themes/catppuccin-latte.yml), nano via edit.sh.
+# Lazygit — Catppuccin Latte theme (themes/catppuccin-latte.yml), Zed via edit.sh (nano fallback).
 
 gui:
   # 3-line scroll margin keeps context around the selection.

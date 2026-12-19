@@ -1,8 +1,8 @@
 # Fish — editor, paths, history, and prompt.
 
-# Editor: nano for quick edits.
+# Editor: nano for quick terminal edits; Zed for full editor sessions.
 set -gx EDITOR nano
-set -gx VISUAL nano
+set -gx VISUAL "zed --wait"
 
 # Paths: user binaries first. fish_add_path ignores missing dirs and dedupes.
 fish_add_path -g -m $HOME/.local/bin
