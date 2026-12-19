@@ -1,5 +1,5 @@
 # ==============================================================================
-# Download & Streaming Abbreviations (~/.config/fish/config.fish)
+# Download & Streaming Abbreviations (~/.config/fish/conf.d/abbr-dl.fish)
 # Target OS: Linux | Dependencies: yt-dlp, ffmpeg, mpv, aria2c
 # ==============================================================================
 
