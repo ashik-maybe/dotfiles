@@ -1,4 +1,5 @@
 # rg — Search files for a pattern. Respects .gitignore.
+# Prefers ripgrep (mise-managed); falls back to local grep wrapper.
 # FORCES: --smart-case (lowercase pattern ignores case, any uppercase is strict).
 # Hidden files stay out unless requested.
 #   rg 'fn parse' src/        # find the needle
@@ -9,5 +10,9 @@
 #   rg --hidden 'secret'      # include hidden files
 # See also: grep.
 function rg --description "Recursively search current directory for lines matching a pattern"
-    command rg --smart-case $argv
+    if command -q rg
+        command rg --smart-case $argv
+    else
+        grep $argv
+    end
 end
