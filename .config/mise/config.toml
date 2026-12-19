@@ -1,5 +1,6 @@
 # ==============================================================================
-# mise.toml — Daily Driver (TypeScript/Bun + Python/uv + Android)
+# ~/.config/mise/mise.toml — TypeScript/Bun + Python/uv + Android
+# Fish activation: add `mise activate fish | source` to ~/.config/fish/config.fish
 # Setup: run `mise install`, then `mise run android:setup`.
 # Verify: run `adb version` and `mise run doctor`.
 # ==============================================================================
@@ -17,10 +18,10 @@ ruff = "latest"         # Fast Python linter and formatter (`ruff check` / `ruff
 uv   = "latest"         # Primary Python package, venv, project, and runner (`uv run` / `uvx`)
 
 # --- AI & CLI Agents ---
-antigravity-cli = "latest"  # AI coding/agent CLI
-copilot         = "latest"  # GitHub Copilot CLI
 opencode        = "latest"  # Terminal AI coding agent
 pi              = "latest"  # CLI coding/utility tool
+antigravity-cli = "latest"  # AI coding/agent CLI
+copilot         = "latest"  # GitHub Copilot CLI
 # "npm:@kilocode/cli" = "latest"
 # "npm:@puku/puku-cli" = "latest"
 # "npm:command-code" = "latest"
@@ -30,6 +31,7 @@ ripgrep = "latest"  # Fast text/regex search (`rg`) respecting `.gitignore`
 fd      = "latest"  # Fast file finder (`find` alternative)
 fzf     = "latest"  # Interactive fuzzy finder for history, files, and pipes
 bat     = "latest"  # Syntax-highlighted file viewer (`cat` alternative)
+eza     = "latest"  # Modern `ls` replacement with Git status and tree view
 zoxide  = "latest"  # Smarter directory jumping (`cd` alternative)
 
 # --- Data, Git & Terminal Workhorses ---
@@ -53,6 +55,11 @@ run = [
   "adb devices -l",
 ]
 
+[tasks.check]
+description = "Run Python and TypeScript checks before committing"
+# Runs both quality gates in sequence so you catch lint, format, or type errors early.
+depends = ["py:check", "ts:check"]
+
 [tasks.clean]
 description = "Remove common build and cache artifacts (preserves lockfiles and .venv)"
 # Targets build outputs and linter/test caches without wiping dependencies.
@@ -67,6 +74,11 @@ run = "uv sync --locked"
 [tasks."py:lock"]
 description = "Refresh uv.lock from pyproject.toml"
 run = "uv lock"
+
+[tasks."py:add"]
+description = "Add Python packages via uv (forwards package args)"
+# Example: `mise run py:add httpx pydantic`
+run = "uv add"
 
 [tasks."py:check"]
 description = "Run ruff lint and formatting checks on Python code"
@@ -96,6 +108,10 @@ run = "bun install --frozen-lockfile"
 description = "Run TypeScript typecheck with bun check"
 run = "bun check"
 
+[tasks."ts:fmt"]
+description = "Format TypeScript/code files with bun fmt"
+run = "bun fmt"
+
 [tasks."ts:test"]
 description = "Run bun test (forwards filter/pattern args like `mise run ts:test auth`)"
 run = "bun test"
@@ -122,10 +138,27 @@ run = [
   "adb shell ip -o -4 addr show wlan0 | awk '{print $4}'",
 ]
 
+[tasks."android:connect"]
+description = "Connect to Android device over TCP/IP (defaults to port 5555)"
+# Example: `mise run android:connect 192.168.1.42` or `mise run android:connect 192.168.1.42:5555`
+run = """
+target="$1"
+case "$target" in
+  *:*) adb connect "$target" ;;
+  *)   adb connect "${target}:5555" ;;
+esac
+"""
+
 [tasks."android:screen"]
 description = "Capture device screenshot to ./screen.png and clean up device temp file"
 run = "adb shell screencap -p /sdcard/screen.png && adb pull /sdcard/screen.png ./screen.png && adb shell rm /sdcard/screen.png"
 
 [tasks."android:clear"]
 description = "Clear app data for a package (e.g. `mise run android:clear com.example.app`)"
-run = "adb shell pm clear"
+run = """
+if [ -z "$1" ]; then
+  echo "Usage: mise run android:clear <package.name>" >&2
+  exit 1
+fi
+adb shell pm clear "$1"
+"""
