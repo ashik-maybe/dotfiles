@@ -1,22 +1,17 @@
 # Fish — editor, paths, history, and prompt.
 
-# Editor: nano for quick edits. Tools that need a full editor open Zed.
+# Editor: nano for quick edits.
 set -gx EDITOR nano
 set -gx VISUAL nano
 
-# Paths: user binaries first. Background priority keeps system paths usable.
+# Paths: user binaries first. fish_add_path ignores missing dirs and dedupes.
 fish_add_path -g -m $HOME/.local/bin
-fish_add_path -g -m $HOME/sdk
 fish_add_path -g -m $HOME/bin
 
-# History: 20000 lines. Autocd: type a directory name to enter it.
-# Greeting: cleared. Command-not-found: disabled (use `command-not-found` explicitly).
-set -g fish_history 20000
-set -g fish_autocd_enabled 1
+# Greeting: cleared.
 set -U fish_greeting
-set -g fish_features no-command-not-found
 
-# Interactive shells: adaptive git prompt. Non-interactive shells skip it for speed.
+# Interactive shells: prompt and tool integrations.
 if status is-interactive
 
     # Git prompt: branch, dirtiness, stash, and upstream state in one segment.
@@ -51,35 +46,38 @@ if status is-interactive
     # Prompt: directory, git state, slow commands, then status symbol.
     # Slow commands show duration after 2 seconds. Red # marks root shells.
     function fish_prompt
-            set -l last_status $status
-            set_color $fish_color_cwd
-            echo -n (prompt_pwd)
-            set_color normal
-            echo -n (fish_git_prompt)
-            if test -n "$cmd_duration" -a "$cmd_duration" -gt 2000
-                set -l secs (math --scale=1 "$cmd_duration / 1000")
-                set_color brblack
-                echo -n " ["$secs"s]"
-                set_color normal
-            end
-            if fish_is_root_user
-                set_color red --bold
-                echo -n " # "
-            else if test $last_status -eq 0
-                set_color green --bold
-                echo -n " ❯ "
-            else
-                set_color red --bold
-                echo -n " ❯ "
-            end
+        set -l last_status $status
+        set_color $fish_color_cwd
+        echo -n (prompt_pwd)
+        set_color normal
+        echo -n (fish_git_prompt)
+        if test -n "$cmd_duration"; and test "$cmd_duration" -gt 2000
+            set -l secs (math --scale=1 "$cmd_duration / 1000")
+            set_color brblack
+            echo -n " ["$secs"s]"
             set_color normal
         end
+        if fish_is_root_user
+            set_color red --bold
+            echo -n " # "
+        else if test $last_status -eq 0
+            set_color green --bold
+            echo -n " ❯ "
+        else
+            set_color red --bold
+            echo -n " ❯ "
+        end
+        set_color normal
+    end
+
+    # fzf: key bindings and fuzzy completion.
+    if command -q fzf
+        command fzf --fish | source
+    end
+
+    # zoxide: directory history hook and z/zi commands.
+    if command -q zoxide
+        command zoxide init fish | source
+    end
 
 end
-
-# opencode
-fish_add_path $HOME/.opencode/bin
-
-
-# Added by Antigravity CLI installer
-set -gx PATH "$HOME/.local/bin" $PATH
