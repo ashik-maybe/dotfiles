@@ -5,9 +5,10 @@
 #
 # Fresh install:
 # 1. Install mise:             curl https://mise.run | sh
-# 2. Verify installation:      mise doctor
-# 3. Install usage CLI:        mise use -g usage
-# 4. Add shell completions:    mise completion fish > ~/.config/fish/completions/mise.fish
+# 2. Restart shell / run:      exec fish
+# 3. Install tools:            mise install
+# 4. Android setup (optional): mise run android:setup
+# 5. Add shell completions:    mkdir -p ~/.config/fish/completions && mise completion fish > ~/.config/fish/completions/mise.fish
 
 # Interactive shells only: active tools take precedence in PATH.
 if status is-interactive
