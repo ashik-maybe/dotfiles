@@ -1,5 +1,4 @@
 // Zellij — Catppuccin theme, compact bar, Zed as scrollback editor.
-// Auto-switches light/dark from the host terminal (defaults to dark until reported).
 
 theme_dark "catppuccin-mocha"
 theme_light "catppuccin-latte"
