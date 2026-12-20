@@ -31,7 +31,7 @@ thickness = 0.15
 # Scrollback: 20000 lines, 3 lines per wheel step.
 [scrolling]
 history = 20000
-multiplier = 3
+multiplier = 4
 
 
 # Selection: copy to clipboard on select. Semantic chars group words for double-click.
