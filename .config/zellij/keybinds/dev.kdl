@@ -1,3 +1,30 @@
+// ─── Dev keymap workflow (Zellij 0.46.1) ──────────────────────────────────────
+//
+// Layered key ownership so nothing fights:
+//   terminal (foot/kitty/alacritty) → Ctrl+Shift+* , F11
+//   Zellij                         → Ctrl+Space only, while locked
+//   apps (opencode, nano, shell…)   → everything else
+//
+// Default state is LOCKED: every key goes to the focused app.
+//   Ctrl+Space        unlock Zellij for ONE command, then back to locked
+//   Ctrl+Space twice  send a real Ctrl+Space (NUL) to the app
+//   Alt+g             floating Lazygit (the one locked-mode exception)
+//
+// After unlocking:
+//   p = pane   t = tab   r = resize   s = scroll/search
+//   o = session   m = move   Ctrl+q = quit (asks first)
+//   inside modes: h/j/k/l or arrows move, Enter/Esc returns to locked
+//
+// Why: opencode owns Ctrl+p/t/o/g/n/b, Alt+arrows, Alt+f/b/d and more.
+// Grabbing only Ctrl+Space keeps every app shortcut intact by default.
+// Ctrl+Space is free on this machine (IBus uses Super+Space).
+// If Ctrl+Space never reaches Zellij (IME/terminal), switch
+// defaults.unlock to "F12"; binds use {unlock} automatically, but the
+// double-tap line must then write F12 bytes: 27 91 50 52 126.
+//
+// Test: run `cat -v`, press Ctrl+Space twice, expect ^@. Repeat in each
+// terminal; inside Zellij confirm the mode bar toggles.
+
 preset {
     name "Dev"
     description "Unlock-first preset tuned for opencode/TUI workflows. Unlock with {unlock}:"
@@ -12,10 +39,16 @@ preset {
 }
 keybinds {
     normal {
-        // Leader twice: send a real Ctrl+Space (NUL) to the focused app.
+        // Normal = unlocked. Keep the bare-key list here short: every entry
+        // swallows a key after an accidental unlock until Esc/Enter re-locks.
+        //
+        // Leader twice: the first press was consumed unlocking, so the second
+        // writes a real Ctrl+Space (NUL) to the focused app - most apps,
+        // kitty-protocol ones included, treat NUL as Ctrl+Space - then locks.
         bind "{unlock}" { Write 0; SwitchToMode "Locked"; }
     }
     locked {
+        // Locked = pass-through. Nothing but the unlock key is bound here.
         bind "{unlock}" { SwitchToMode "Normal"; }
     }
     resize {
@@ -92,6 +125,9 @@ keybinds {
         bind "Shift Space" { PreviousSwapLayout; }
         bind "u" { MuteTab; SwitchToMode "Locked"; }
     }
+    // Stock unlock-first sub-modes below - keep them untouched, they only run
+    // after an explicit unlock. (Alt+arrow focus binds were removed from
+    // scroll mode because opencode uses Alt+arrows for session navigation.)
     scroll {
         bind "s" { SwitchToMode "Normal"; }
         bind "e" { EditScrollback; SwitchToMode "Locked"; }
@@ -205,7 +241,16 @@ keybinds {
         bind "esc" { SwitchToMode "locked"; }
     }
     shared_among "normal" "locked" {
-        // Alt+g opens floating Lazygit (works while locked).
+        // Deliberate exception to strict pass-through: Alt+g opens floating
+        // Lazygit, from locked mode too. Everything else Alt-based from the
+        // stock preset was removed because opencode and readline-style
+        // editors use those keys:
+        //   Alt n/f/i/o          new pane / floating / move tab
+        //   Alt h/j/k/l, arrows  focus movement
+        //   Alt =/+/-            resize
+        //   Alt [/]              swap layouts
+        //   Alt p / Alt Shift p  pane grouping
+        // In practice: move focus with Ctrl+Space, p, h/j/k/l.
         bind "{secondary} g" {
             Run "lazygit" {
                 floating true
@@ -235,6 +280,8 @@ keybinds {
         bind "m" { SwitchToMode "Move"; }
     }
 }
+// Stock Zellij mouse handling. Shift+click/scroll bypasses Zellij and goes
+// straight to the terminal/app when a TUI grabs the mouse.
 mousebinds {
     shared {
         bind "Left" { Click; }
