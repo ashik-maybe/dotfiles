@@ -1,7 +1,7 @@
-# Alacritty — Catppuccin Latte theme. Shell inherits $SHELL (fish).
+# Alacritty — Catppuccin Macchiato theme. Shell inherits $SHELL (fish).
 
 general.import = [
-  "~/.config/alacritty/themes/catppuccin-latte.toml",
+  "~/.config/alacritty/themes/catppuccin-macchiato.toml",
 ]
 
 
