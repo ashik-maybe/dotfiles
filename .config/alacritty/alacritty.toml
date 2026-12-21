@@ -20,6 +20,8 @@ bold = { family = "Maple Mono NF", style = "Bold" }
 italic = { family = "Maple Mono NF", style = "Italic" }
 bold_italic = { family = "Maple Mono NF", style = "Bold Italic" }
 size = 12
+# Extra vertical space per cell so descenders (g, j) aren't clipped.
+offset = { x = 0, y = 2 }
 
 
 # Cursor: beam, blinking, thin.
