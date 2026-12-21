@@ -1,4 +1,8 @@
-// Zellij — Catppuccin theme, compact bar, Zed as scrollback editor.
+// Zellij — Catppuccin theme, compact bar, Zed scrollback editor.
+// Keybindings live in keybinds/dev.kdl (unlock-first, Ctrl+Space leader).
+
+keybinds preset="dev" {
+}
 
 theme_dark "catppuccin-macchiato"
 theme_light "catppuccin-latte"
@@ -10,15 +14,3 @@ show_startup_tips false
 copy_on_select true
 copy_clipboard "system"
 scrollback_editor "zed"
-
-keybinds {
-    normal {
-        // Alt+g opens Lazygit; Ctrl+g is reserved for Zellij lock mode.
-        bind "Alt g" {
-            Run "lazygit" {
-                floating true
-                close_on_exit true
-            }
-        }
-    }
-}
