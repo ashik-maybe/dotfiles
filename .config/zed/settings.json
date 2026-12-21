@@ -36,7 +36,7 @@
   },
 
   // ✍️ Editor
-  "buffer_font_family": "JetBrainsMono Nerd Font Mono",
+  "buffer_font_family": "Maple Mono NF",
   "buffer_font_fallbacks": [".ZedMono", "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji"],
   "buffer_font_size": 16,
   "buffer_font_weight": 500,
@@ -197,7 +197,7 @@
   "terminal": {
     "button": true,
     "dock": "bottom",
-    "font_family": "JetBrainsMono Nerd Font Mono",
+    "font_family": "Maple Mono NF",
     "font_fallbacks": [".ZedMono", "Apple Color Emoji", "Noto Color Emoji", "Segoe UI Emoji"],
     "font_size": 16,
     "line_height": "comfortable",

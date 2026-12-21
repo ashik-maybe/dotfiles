@@ -13,12 +13,12 @@ padding = { x = 1, y = 1 }
 opacity = 1
 
 
-# Font: JetBrainsMono Nerd Font Mono, 12pt. Medium, Bold, Italic, Bold Italic.
+# Font: Maple Mono NF, 12pt. Medium, Bold, Italic, Bold Italic.
 [font]
-normal = { family = "JetBrainsMono Nerd Font Mono", style = "Medium" }
-bold = { family = "JetBrainsMono Nerd Font Mono", style = "Bold" }
-italic = { family = "JetBrainsMono Nerd Font Mono", style = "Italic" }
-bold_italic = { family = "JetBrainsMono Nerd Font Mono", style = "Bold Italic" }
+normal = { family = "Maple Mono NF", style = "Medium" }
+bold = { family = "Maple Mono NF", style = "Bold" }
+italic = { family = "Maple Mono NF", style = "Italic" }
+bold_italic = { family = "Maple Mono NF", style = "Bold Italic" }
 size = 12
 
 

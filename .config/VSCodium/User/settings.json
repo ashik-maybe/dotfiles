@@ -12,7 +12,7 @@
   "window.autoDetectColorScheme": true,
   "workbench.preferredLightColorTheme": "Light Modern",
   "workbench.preferredDarkColorTheme": "Dark Modern",
-  "editor.fontFamily": "'JetBrainsMono Nerd Font Mono', monospace",
+  "editor.fontFamily": "'Maple Mono NF', monospace",
   "workbench.startupEditor": "none",
   "workbench.sideBar.location": "left",
   "workbench.activityBar.location": "top",
@@ -111,7 +111,7 @@
   "git.enableSmartCommit": true,
   "git.confirmSync": false,
   // 💻 Terminal
-  "terminal.integrated.fontFamily": "'JetBrainsMono Nerd Font Mono', monospace",
+  "terminal.integrated.fontFamily": "'Maple Mono NF', monospace",
   "terminal.integrated.fontSize": 14,
   "terminal.integrated.cursorBlinking": true,
   "terminal.integrated.scrollback": 20000,
