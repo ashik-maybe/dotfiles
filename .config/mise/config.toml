@@ -6,7 +6,8 @@
 # ==============================================================================
 
 [tools]
-yt-dlp = "latest"
+yt-dlp = "latest"  # Video/audio downloader
+bottom = "latest"  # System monitor (btm)
 
 # --- Runtimes & Android ---
 bun         = "latest"  # Primary TypeScript runtime, package/script runner, bundler, and test runner
