@@ -1,6 +1,6 @@
 // Zellij — Catppuccin theme, compact bar, Zed as scrollback editor.
 
-theme_dark "catppuccin-mocha"
+theme_dark "catppuccin-macchiato"
 theme_light "catppuccin-latte"
 simplified_ui true
 default_layout "compact"
