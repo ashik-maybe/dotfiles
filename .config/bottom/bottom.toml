@@ -28,6 +28,8 @@ default_sort = "CPU%"
 # Flat list like stock btm; click a header to re-sort by Mem% or W/s.
 default_tree = false
 default_memory_value = false
+# Merge same-name processes into one row with combined usage (e.g. all helium tabs).
+default_grouped = true
 
 # Band 1 — graphs: CPU | MEM | NET
 [[row]]
