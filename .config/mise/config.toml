@@ -1,61 +1,74 @@
 # ==============================================================================
-# ~/.config/mise/mise.toml — TypeScript/Bun + Python/uv + Android
+# ~/.config/mise/mise.toml
+# Global mise configuration: TypeScript (Bun), Python (uv), Rust (cargo), Android tooling.
 #
-# Fish:   add `mise activate fish | source` to ~/.config/fish/config.fish
-# Setup:  mise install && mise run android:setup
-# Verify: mise run doctor
-# Browse: mise tasks
+# Activation:  add `mise activate fish | source` to ~/.config/fish/config.fish
+# Setup:       mise install && mise run android:setup
+# Verification: mise run doctor
+# Task list:   mise tasks
+#
+# Daily commands (run from a project root):
+#   mise run install | dev | check | fix | test | build | clean
 # ==============================================================================
 
 [settings]
-# Respect a project's rust-toolchain.toml instead of overriding it.
+# Defer to a project's rust-toolchain.toml rather than overriding it with the
+# global Rust version below.
 idiomatic_version_file_enable_tools = ["rust"]
 
-# Global tasks would otherwise run from the config root (usually $HOME).
-# This makes them act on the directory you call them from.
+# Global tasks default to running from the config root (normally $HOME).
+# Run them from the caller's current directory instead.
 [task_config]
 dir = "{{ cwd }}"
 
+# ------------------------------------------------------------------------------
+# Tools
+# ------------------------------------------------------------------------------
 [tools]
 # --- Runtimes ---
-bun    = "latest"  # TypeScript runtime, packages, tests, `bun check`, `bun fmt`
-node   = "lts"     # Fallback for tools that expect Node
-python = "3.13"    # Default Python; projects can pin their own
-rust   = { version = "latest", profile = "default" }  # Fallback toolchain
+bun    = "latest"  # TypeScript runtime, package manager, test runner, `bun check`, `bun fmt`
+node   = "lts"     # Fallback for tools that require Node (also used by npm: packages)
+python = "3.13"    # Default Python; projects can pin their own (`uv python pin`)
+rust   = { version = "latest", profile = "default" }  # Fallback toolchain for projects without one
 
 # --- Android ---
-java        = "21"      # Needed by the Android command-line tools
-android-sdk = "latest"  # Command-line tools; `android:setup` adds adb
+java        = "21"      # Required by the Android command-line tools
+android-sdk = "latest"  # Android command-line tools; `android:setup` adds platform-tools (adb)
 
 # --- Python ---
-uv   = "latest"  # Packages, venvs, runner (`uv run`, `uvx`)
+uv   = "latest"  # Package, project and environment manager (`uv run`, `uvx`)
 ruff = "latest"  # Linter and formatter
 
 # --- AI agents ---
+# Agents installed here are placed on PATH like any other mise tool. GUI
+# front ends launched outside the shell (for example the T3 Code desktop app)
+# may not see them; see the notes in the T3 Code documentation if that occurs.
 opencode        = "latest"  # Terminal coding agent
 pi              = "latest"  # Coding agent
-antigravity-cli = "latest"  # Google's agent CLI
+antigravity-cli = "latest"  # Google agent CLI
 copilot         = "latest"  # GitHub Copilot CLI
-# "npm:@kilocode/cli"   = "latest"
-# "npm:@puku/puku-cli"  = "latest"
-# "npm:command-code"    = "latest"
+# "npm:t3"            = "latest"  # T3 Code: web GUI for driving coding agents (`t3`)
+# kiro-cli            = "latest"  # Kiro CLI (AWS): spec-driven coding agent (`kiro-cli`)
+# "npm:@kilocode/cli" = "latest"  # Kilo Code: open-source coding agent, forked from OpenCode (`kilo`)
+# "npm:@puku/puku-cli" = "latest"  # Puku CLI: terminal coding agent (`puku-cli`)
+# "npm:command-code"  = "latest"  # Command Code: agent that learns your coding style (`cmd`)
 
 # --- Search and navigation ---
-ripgrep = "latest"  # `rg`: fast search that respects .gitignore
-fd      = "latest"  # Friendlier `find`
-fzf     = "latest"  # Fuzzy finder
-bat     = "latest"  # `cat` with syntax highlighting
-eza     = "latest"  # Modern `ls`
-zoxide  = "latest"  # Smarter `cd` (needs `zoxide init fish | source`)
+ripgrep = "latest"  # `rg`: fast recursive search that respects .gitignore
+fd      = "latest"  # Simpler, faster alternative to `find`
+fzf     = "latest"  # Interactive fuzzy finder
+bat     = "latest"  # `cat` with syntax highlighting and paging
+eza     = "latest"  # Modern `ls` replacement with Git status and tree view
+zoxide  = "latest"  # Frecency-based `cd` (requires `zoxide init fish | source`)
 
-# --- Data, Git, terminal ---
-jq      = "latest"  # JSON
-yq      = "latest"  # YAML, XML, TOML
+# --- Data, Git and terminal ---
+jq      = "latest"  # JSON processor
+yq      = "latest"  # YAML, XML and TOML processor
 gh      = "latest"  # GitHub CLI
-lazygit = "latest"  # Git TUI
+lazygit = "latest"  # Terminal UI for Git
 zellij  = "latest"  # Terminal multiplexer
 yt-dlp  = "latest"  # Video and audio downloader
-bottom  = "latest"  # `btm` system monitor
+bottom  = "latest"  # System monitor (`btm`)
 
 # ------------------------------------------------------------------------------
 # Core tasks
@@ -64,75 +77,144 @@ bottom  = "latest"  # `btm` system monitor
 description = "Check mise, adb and connected devices"
 run = ["mise doctor", "adb version", "adb devices -l"]
 
+[tasks.install]
+description = "Install the project's dependencies from its lockfiles"
+run = '''
+if [ -f pyproject.toml ]; then uv sync --locked; fi
+if [ -f package.json ]; then bun install --frozen-lockfile; fi
+if [ -f Cargo.toml ]; then cargo fetch --locked; fi
+'''
+
+# check, fix and test detect the project type from files in the current
+# directory and run the matching language tasks, one after another.
 [tasks.check]
-description = "Python checks, then TypeScript checks"
-# `run` with task entries is sequential; `depends` could run them in parallel.
-run = [{ task = "py:check" }, { task = "ts:check" }]
+description = "Lint and format checks (read-only)"
+run = '''
+found=
+for pair in pyproject.toml:py package.json:ts Cargo.toml:rs; do
+  if [ -f "${pair%:*}" ]; then
+    found=1
+    mise run "${pair#*:}:check"
+  fi
+done
+[ -n "$found" ] || { echo "No pyproject.toml, package.json or Cargo.toml here" >&2; exit 1; }
+'''
+
+[tasks.fix]
+description = "Apply automatic fixes and formatting"
+run = '''
+found=
+for pair in pyproject.toml:py package.json:ts Cargo.toml:rs; do
+  if [ -f "${pair%:*}" ]; then
+    found=1
+    mise run "${pair#*:}:fix"
+  fi
+done
+[ -n "$found" ] || { echo "No pyproject.toml, package.json or Cargo.toml here" >&2; exit 1; }
+'''
+
+[tasks.test]
+description = "Run tests"
+run = '''
+found=
+for pair in pyproject.toml:py package.json:ts Cargo.toml:rs; do
+  if [ -f "${pair%:*}" ]; then
+    found=1
+    mise run "${pair#*:}:test"
+  fi
+done
+[ -n "$found" ] || { echo "No pyproject.toml, package.json or Cargo.toml here" >&2; exit 1; }
+'''
+
+[tasks.dev]
+description = "Start the app (first match: package.json, Cargo.toml, main.py)"
+run = '''
+if [ -f package.json ]; then bun run dev
+elif [ -f Cargo.toml ]; then cargo run
+elif [ -f main.py ]; then uv run main.py
+else echo "Nothing to run here" >&2; exit 1
+fi
+'''
+
+[tasks.build]
+description = "Build the project"
+run = '''
+if [ -f pyproject.toml ]; then uv build; fi
+if [ -f package.json ]; then bun run build; fi
+if [ -f Cargo.toml ]; then cargo build; fi
+'''
+
+[tasks.upgrade]
+description = "Upgrade the tools managed by mise"
+run = "mise upgrade"
 
 [tasks.clean]
-description = "Remove build and cache output here (keeps lockfiles and .venv)"
+description = "Remove build and cache output in the current directory"
+# Preserves lockfiles and .venv.
 run = '''
-# Safety net: never clean your home directory or /
+# Refuse to run in $HOME or / to avoid destructive mistakes.
 if [ "$PWD" = "$HOME" ] || [ "$PWD" = "/" ]; then
   echo "Refusing to clean $PWD" >&2
   exit 1
 fi
 rm -rf .ruff_cache .pytest_cache dist build .next .turbo
-# Nested __pycache__ folders too, skipping dependencies
+# target/ is removed only in Rust projects, since the name is generic.
+if [ -f Cargo.toml ]; then rm -rf target; fi
+# Remove nested __pycache__ directories, skipping dependency folders.
 find . \( -name .venv -o -name node_modules \) -prune -o \
   -type d -name __pycache__ -prune -exec rm -rf {} +
 '''
 
 # ------------------------------------------------------------------------------
-# Python (uv + ruff). Extra args are appended to single-command tasks.
+# Python (uv + ruff)
+# Arguments are appended to the test task, e.g. mise run py:test -k login
 # ------------------------------------------------------------------------------
-[tasks."py:sync"]
-description = "Install from uv.lock; fail if the lockfile is stale"
-run = "uv sync --locked"
-
-[tasks."py:lock"]
-description = "Refresh uv.lock from pyproject.toml"
-run = "uv lock"
-
-[tasks."py:add"]
-description = "Add packages: mise run py:add httpx pydantic"
-run = "uv add"
-
 [tasks."py:check"]
-description = "Lint and format check (changes nothing)"
+description = "Lint and format check (read-only)"
 run = ["uv run ruff check .", "uv run ruff format --check ."]
 
 [tasks."py:fix"]
-description = "Auto-fix lint issues and format"
+description = "Apply lint fixes and format"
 run = ["uv run ruff check --fix .", "uv run ruff format ."]
 
 [tasks."py:test"]
-description = "Pytest, stop at first failure: mise run py:test -k login"
+description = "Run pytest, stopping at the first failure: mise run py:test -k login"
 run = "uv run pytest -q --maxfail=1 --tb=short"
 
 # ------------------------------------------------------------------------------
-# TypeScript (bun). A package.json script with the same name as a built-in
-# (check, fmt, lint) runs instead of the built-in.
+# TypeScript (Bun)
+# A package.json script named like a built-in (check, fmt, lint) takes
+# precedence over the built-in command.
 # ------------------------------------------------------------------------------
-[tasks."ts:install"]
-description = "Install exactly what the lockfile says"
-run = "bun install --frozen-lockfile"
-
 [tasks."ts:check"]
-description = "Type-check and format check (changes nothing)"
-run = ["bun check", "bun fmt --check"]
+description = "Type-check, lint and format check (read-only)"
+run = ["bun check", "bun lint", "bun fmt --check"]
 
-[tasks."ts:fmt"]
+[tasks."ts:fix"]
 description = "Format code"
 run = "bun fmt"
-
-[tasks."ts:lint"]
-description = "Lint code"
-run = "bun lint"
 
 [tasks."ts:test"]
 description = "Run tests: mise run ts:test auth"
 run = "bun test"
+
+# ------------------------------------------------------------------------------
+# Rust (cargo)
+# ------------------------------------------------------------------------------
+[tasks."rs:check"]
+description = "Format check and Clippy, warnings as errors (read-only)"
+run = ["cargo fmt --all --check", "cargo clippy --all-targets -- -D warnings"]
+
+[tasks."rs:fix"]
+description = "Apply Clippy fixes and format"
+run = [
+  "cargo clippy --fix --allow-dirty --allow-staged --all-targets",
+  "cargo fmt --all",
+]
+
+[tasks."rs:test"]
+description = "Run tests: mise run rs:test parser"
+run = "cargo test"
 
 # ------------------------------------------------------------------------------
 # Android
@@ -146,34 +228,36 @@ run = [
 ]
 
 [tasks."android:logcat"]
-description = "Warnings and errors from logcat"
-# Quoted so the shell never expands the * as a filename pattern.
+description = "Stream warnings and errors from logcat"
+# The filter is quoted so the shell does not expand `*` as a glob.
 run = "adb logcat '*:W'"
 
-[tasks."android:ip"]
-description = "Print the Wi-Fi IP, then enable TCP/IP debugging on 5555"
-# Start with USB connected. IP is read first because `adb tcpip` restarts adbd.
-run = [
-  "adb shell ip -o -4 addr show wlan0 | awk '{print $4}' | cut -d/ -f1",
-  "adb tcpip 5555",
-]
-
 [tasks."android:connect"]
-description = "Connect over Wi-Fi: mise run android:connect 192.168.1.42[:port]"
-usage = 'arg "<target>" help="IP or IP:port"'
+description = "Connect over Wi-Fi; with no argument, set up from a USB-connected device"
+usage = 'arg "[target]" help="IP address, optionally with :port"'
 run = '''
-case "${usage_target?}" in
-  *:*) adb connect "$usage_target" ;;
-  *)   adb connect "$usage_target:5555" ;;
+target="${usage_target:-}"
+if [ -z "$target" ]; then
+  # Read the IP before `adb tcpip`, which restarts adbd.
+  target=$(adb shell ip -o -4 addr show wlan0 | awk '{print $4}' | cut -d/ -f1)
+  [ -n "$target" ] || { echo "No Wi-Fi IP found on the device" >&2; exit 1; }
+  adb tcpip 5555
+  sleep 2
+fi
+case "$target" in
+  *:*) adb connect "$target" ;;
+  *)   adb connect "$target:5555" ;;
 esac
 '''
 
 [tasks."android:screen"]
 description = "Save a screenshot to ./screen.png"
-# exec-out streams straight to your machine: no temp file on the device.
+# `exec-out` streams directly to the host, so no temporary file is created on the device.
 run = "adb exec-out screencap -p > screen.png"
 
 [tasks."android:clear"]
-description = "Wipe an app's data: mise run android:clear com.example.app"
+description = "Clear an app's data: mise run android:clear com.example.app"
 usage = 'arg "<package>" help="Android package name"'
+# Destructive, so ask first. This also guards against unattended agent runs.
+confirm = "Erase all data for this app?"
 run = 'adb shell pm clear "${usage_package?}"'
