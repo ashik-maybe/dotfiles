@@ -43,12 +43,20 @@ ruff = "latest"  # Linter and formatter
 # Agents installed here are placed on PATH like any other mise tool. GUI
 # front ends launched outside the shell (for example the T3 Code desktop app)
 # may not see them; see the notes in the T3 Code documentation if that occurs.
+"npm:t3"            = "latest"  # T3 Code: web GUI for driving coding agents (`t3`)
+# RTK is not automatic after installation: hook it into each agent once, then
+# restart that agent. Examples:
+#   rtk init -g --opencode
+#   rtk init -g --agent pi
+#   rtk init -g --copilot
+#   rtk init -g --agent antigravity   # rules file only: the model is asked to use it
+# Verify with `rtk gain` after the agent has run a few commands.
+rtk             = "latest"  # RTK: compresses command output for AI agents (needs `rtk init`)
 opencode        = "latest"  # Terminal coding agent
 pi              = "latest"  # Coding agent
 antigravity-cli = "latest"  # Google agent CLI
 copilot         = "latest"  # GitHub Copilot CLI
-# "npm:t3"            = "latest"  # T3 Code: web GUI for driving coding agents (`t3`)
-# kiro-cli            = "latest"  # Kiro CLI (AWS): spec-driven coding agent (`kiro-cli`)
+kiro-cli            = "latest"  # Kiro CLI (AWS): spec-driven coding agent (`kiro-cli`)
 # "npm:@kilocode/cli" = "latest"  # Kilo Code: open-source coding agent, forked from OpenCode (`kilo`)
 # "npm:@puku/puku-cli" = "latest"  # Puku CLI: terminal coding agent (`puku-cli`)
 # "npm:command-code"  = "latest"  # Command Code: agent that learns your coding style (`cmd`)
