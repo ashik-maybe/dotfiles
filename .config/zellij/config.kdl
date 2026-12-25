@@ -1,11 +1,11 @@
-// Zellij — Catppuccin theme, compact bar, Zed scrollback editor.
+// Zellij — Catppuccin theme, default bar bar, Zed scrollback editor.
 // Default keybindings (muscle memory). The custom preset stays in
 // keybinds/dev.kdl; select it with `keybinds preset="dev"` when wanted.
 
 theme_dark "catppuccin-macchiato"
 theme_light "catppuccin-latte"
 simplified_ui true
-default_layout "compact"
+default_layout "default"
 pane_frames false
 scroll_buffer_size 20000
 show_startup_tips false
