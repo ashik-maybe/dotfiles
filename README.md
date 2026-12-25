@@ -30,16 +30,15 @@ Fish, terminal, and editor configs for my Linux machines. Managed with [GNU Stow
    ```
    `--no-folding` links files (not whole directories), so local runtime state stays in `~/.config`. If stow reports conflicts, back up the existing files first; use `--adopt --no-folding .` only if you want to pull them into this repo.
 
-4. **Install mise-managed tools**
+4. **Install mise**
    ```bash
    curl https://mise.run | sh
    exec fish
-   mise install
    ```
+   Global mise tools and tasks live in a private dotfiles repo, not here.
 
 ## Optional
 
-- **Android:** `mise run android:setup` (then `mise run doctor` / `adb version`)
 - **GitHub CLI:** `gh auth login && gh auth setup-git`
 
 ## Notes
@@ -47,5 +46,5 @@ Fish, terminal, and editor configs for my Linux machines. Managed with [GNU Stow
 - Fonts live in `.fonts/`; run `fc-cache -fv` only if a terminal doesn't see them.
 - Editor: `$EDITOR=nano` for quick edits, `$VISUAL="zed --wait"` for full editor sessions.
 - Mise-managed tools are preferred when available; local system tools remain fallbacks.
-- Config lives in `.config/`; mise tasks live in `.config/mise/config.toml`.
+- Config lives in `.config/`; Fish's `mise activate` hook is in `.config/fish/conf.d/mise.fish`.
 - Runtime/machine files (history, completions, local state) are excluded from git and Stow.
